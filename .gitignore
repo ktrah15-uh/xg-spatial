@@ -218,3 +218,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- project data (regenerate, never commit) ---
+sb_cache/
+data/
+*.npz
+*.npy
+
+# --- trained models ---
+*.h5
+*.keras
+models/
+
+# --- generated figures ---
+figures/*.png
