@@ -1,0 +1,16 @@
+# Core data handling
+numpy
+pandas
+
+# StatsBomb data access
+requests
+
+# Visualization
+matplotlib
+mplsoccer
+
+# Baselines, metrics, calibration
+scikit-learn
+
+# Neural networks (not installed locally -- Colab provides it)
+# tensorflow
