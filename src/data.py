@@ -65,11 +65,21 @@ def fetch_json(rel_path):
     if r.status_code == 404:
         return None
     r.raise_for_status()
+
+    # Parse before writing -- a truncated response must not be cached,
+    # or every later run reads the corrupt file instead of retrying.
+    try:
+        data = r.json()
+    except ValueError:
+        # A few files in the open release are corrupt (e.g. match 3845506
+        # has a 16 KB block of null bytes). Treat them as missing.
+        print(f"  warning: {rel_path} is not valid JSON, skipping")
+        return None
  
     os.makedirs(CACHE, exist_ok=True)
     with open(local, "w", encoding="utf-8") as fh:
         fh.write(r.text)
-    return r.json()
+    return data
  
  
 def list_360_match_ids():
