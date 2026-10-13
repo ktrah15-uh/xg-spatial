@@ -100,6 +100,17 @@ def list_360_match_ids():
     print(f"Using built-in list of {len(ids)} matches with 360 data.")
     return ids
 
+def competition_lookup():
+    """Return a dict mapping (competition_id, season_id) to competition name."""
+    out = {}
+    for c in fetch_json("competitions.json"):
+        matches = fetch_json(f"matches/{c['competition_id']}/{c['season_id']}.json")
+        if not matches:
+            continue
+        for m in matches:
+            out[m["match_id"]] = (m["competition"]["competition_name"], m["season"]["season_name"])
+    return out
+
 def load_shots(match_id):
     """Return (shot_event, freeze_frame) pairs for every shot in a match.
 

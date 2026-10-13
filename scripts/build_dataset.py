@@ -5,10 +5,10 @@ import json
 
 from src.data import load_shots
 from src.raster import rasterize
-from src.data import list_360_match_ids
+from src.data import list_360_match_ids, competition_lookup
 from pathlib import Path
 
-def process_match(match_id):
+def process_match(match_id, comps):
     """Return (arrays, labels, meta) for one match.
 
     arrays : list of (40, 32, 4) float32 grids
@@ -17,6 +17,8 @@ def process_match(match_id):
     """
     arrays, labels, meta = [], [], []
     n_skipped = 0
+
+    comp, season = comps.get(match_id, ("Unknown", "Unknown"))
 
     for shot, frame in load_shots(match_id):
         if shot["shot"]["type"]["name"] == "Penalty" or shot["period"] == 5:
@@ -39,7 +41,9 @@ def process_match(match_id):
                 "first_time": shot["shot"].get("first_time", False),
                 "open_goal": shot["shot"].get("open_goal", False),
                 "period": shot["period"],
-                "minute": shot["minute"]
+                "minute": shot["minute"],
+                "competition": comp,
+                "season": season,
             }
         )
     return arrays, labels, meta
@@ -58,8 +62,10 @@ def build(match_ids=None, limit=None):
 
     all_arrays, all_labels, all_meta = [], [], []
 
+    comps = competition_lookup()
+
     for i, mid in enumerate(match_ids, 1):
-        arrays, labels, meta = process_match(mid)
+        arrays, labels, meta = process_match(mid, comps)
         all_arrays.extend(arrays)
         all_labels.extend(labels)
         all_meta.extend(meta)
