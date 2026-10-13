@@ -125,3 +125,17 @@ def load_shots(match_id):
     frame_by_event = {f["event_uuid"]: f["freeze_frame"] for f in frames}
     return [(e, frame_by_event[e["id"]]) for e in events
             if e["type"]["name"] == "Shot" and e["id"] in frame_by_event]
+
+def load_split(meta, path="results/split.json"):
+    """Return (train_mask, test_mask, laliga_mask) as numpy boolean arrays.
+
+    Each aligns with `meta`, so X[train_mask] gives the training shots.
+    Note JSON keys are strings, hence the str() on match_id.
+    """
+    import numpy as np
+
+    with open(path, encoding="utf-8") as fh:
+        split = json.load(fh)
+
+    groups = np.array([split[str(m["match_id"])] for m in meta])
+    return groups == "train", groups == "test", groups == "laliga"
