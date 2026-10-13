@@ -16,7 +16,12 @@ def process_match(match_id):
     meta   : list of dicts with match_id, x, y, statsbomb_xg
     """
     arrays, labels, meta = [], [], []
+    n_skipped = 0
+
     for shot, frame in load_shots(match_id):
+        if shot["shot"]["type"]["name"] == "Penalty" or shot["period"] == 5:
+            n_skipped += 1
+            continue
         arrays.append(rasterize(shot, frame))
         labels.append(int(shot["shot"]["outcome"]["name"] == "Goal"))
         meta.append(
@@ -25,6 +30,16 @@ def process_match(match_id):
                 "x": shot["location"][0],
                 "y": shot["location"][1],
                 "statsbomb_xg": shot["shot"].get("statsbomb_xg"),
+                "play_pattern": shot["play_pattern"]["name"],
+                "body_part": shot["shot"]["body_part"]["name"],
+                "technique": shot["shot"]["technique"]["name"],
+                "shot_type": shot["shot"]["type"]["name"],
+                "under_pressure": shot.get("under_pressure", False),
+                "one_on_one": shot["shot"].get("one_on_one", False),
+                "first_time": shot["shot"].get("first_time", False),
+                "open_goal": shot["shot"].get("open_goal", False),
+                "period": shot["period"],
+                "minute": shot["minute"]
             }
         )
     return arrays, labels, meta
