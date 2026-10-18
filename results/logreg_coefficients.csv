@@ -1,0 +1,29 @@
+feature,coef
+geo__distance,-0.8282789966265628
+geo__angle,0.4801484145400494
+cat__body_part_Foot,0.6789923113923134
+cat__body_part_Head,-0.7190463456034834
+cat__body_part_Other,-0.6394446794259281
+cat__technique_Backheel,-1.5845349485096574
+cat__technique_Diving Header,0.7658549610912043
+cat__technique_Half Volley,-0.2669959636318497
+cat__technique_Lob,1.2479393123940277
+cat__technique_Normal,0.4949068556253549
+cat__technique_Overhead Kick,-1.0614029885017802
+cat__technique_Volley,-0.275265942104391
+cat__shot_type_Free Kick,-0.524303920091318
+cat__shot_type_Open Play,-0.9307021534840265
+cat__shot_type_infrequent_sklearn,0.7755073599382426
+cat__play_pattern_From Corner,-0.3945989719920534
+cat__play_pattern_From Counter,0.06427692805468911
+cat__play_pattern_From Free Kick,-0.2135660937812705
+cat__play_pattern_From Goal Kick,0.012334906321275877
+cat__play_pattern_From Keeper,0.31978651262496344
+cat__play_pattern_From Kick Off,-0.14266490093166534
+cat__play_pattern_From Throw In,-0.055909128836426424
+cat__play_pattern_Other,-0.2021430646178009
+cat__play_pattern_Regular Play,-0.06701490047881814
+flags__under_pressure,-0.23710900709800786
+flags__first_time,0.13058590624694166
+flags__one_on_one,0.4345956628318673
+flags__open_goal,1.1414619107744495

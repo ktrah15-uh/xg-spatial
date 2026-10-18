@@ -232,3 +232,7 @@ models/
 
 # --- generated figures ---
 figures/*.png
+
+# --- generated tables ---
+results/preds_*.csv
+results/*_cv.csv
