@@ -1,7 +1,0 @@
-model,row,match_id,example,p,goal,positive_cam_max
-cnn,7178,3895134,Low-xG goal,0.0016255946829915,1,0.0
-cnn,2461,3802839,High-xG non-goal,0.7042458057403564,0,0.0
-cnn,1794,3794691,Near-median xG,0.0581070892512798,0,0.0
-hybrid,7178,3895134,Low-xG goal,0.0028002662584185,1,0.0
-hybrid,8012,3902968,High-xG non-goal,0.6940194964408875,0,0.0
-hybrid,6961,3895060,Near-median xG,0.0574007928371429,0,0.0
