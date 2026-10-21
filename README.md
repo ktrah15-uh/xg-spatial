@@ -15,7 +15,8 @@ python -m scripts.compare          # scores every results/preds_*.csv
 **Adding a model to the comparison.** Write `results/preds_<name>.csv` with
 columns `row, match_id, split, p`, covering every test and La Liga shot
 (`src.evaluate.write_predictions` does this). `scripts.compare` picks it up,
-scores it against the logistic regression and StatsBomb's xG, and adds it to
+scores it against a constant floor (the training goal rate for every shot),
+the logistic regression and StatsBomb's xG, and adds it to
 `figures/reliability.png`.
 
 **Rules every model follows**
