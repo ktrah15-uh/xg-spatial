@@ -1,0 +1,9 @@
+{
+  "model": "cnn",
+  "config_id": 0,
+  "fold": 3,
+  "mirror": false,
+  "dropout": 0.3,
+  "best_epoch": 6,
+  "val_log_loss": 0.275257973280243
+}
