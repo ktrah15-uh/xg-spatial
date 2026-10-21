@@ -1,14 +1,21 @@
 """Score every model on the same held-out shots and compare them.
 
 Picks up every results/preds_<name>.csv (see src/evaluate.py for the format)
-and adds StatsBomb's own xG from meta.json as a benchmark. For each of the
-two held-out groups (test, laliga) it reports log loss, Brier, ECE and AUC,
-plus a match-level bootstrap of each model's log-loss reduction against the
-logistic regression baseline. The proposal's success bar is a reduction of
-at least 3%.
+and adds two reference rows:
+    constant    every shot gets the training goal rate. It knows nothing
+                about the shot, so it is the floor every model must clear.
+    statsbomb   StatsBomb's own xG from meta.json. A reference point, not a
+                fair competitor: it is trained on far more data, which may
+                include these very matches.
 
-StatsBomb xG is a reference point, not a fair competitor: it is trained on
-far more data, which may include these very matches.
+For each held-out group (test, laliga) it reports log loss, Brier, ECE and
+AUC, then two comparisons:
+    vs_const    log-loss reduction over the constant floor
+    vs_logreg   log-loss reduction over the logistic regression, with a 95%
+                match-level bootstrap interval (ci_low, ci_high) and p_worse,
+                the share of bootstrap resamples in which the model did no
+                better than the logistic regression
+The proposal's success bar is vs_logreg of at least 3%.
 
 Writes
     results/comparison.csv      one row per model per held-out group
@@ -31,12 +38,14 @@ from src.evaluate import paired_bootstrap, plot_reliability, scores
 
 REFERENCE = "logreg"
 BENCHMARK = "statsbomb"
+FLOOR = "constant"
 
 
-def load_predictions(meta, test, laliga):
+def load_predictions(meta, y, train, test, laliga):
     """Dict of model name -> Series of p indexed by row. Checks row coverage."""
     expected = set(np.where(test | laliga)[0])
-    preds = {}
+    # The floor uses the training rate only, like every other model.
+    preds = {FLOOR: pd.Series(y[train].mean(), index=sorted(expected))}
     for path in sorted(Path("results").glob("preds_*.csv")):
         name = path.stem.removeprefix("preds_")
         df = pd.read_csv(path)
@@ -57,9 +66,9 @@ def main():
     y = np.load("data/shots.npz")["y"].astype(int)
     with open("data/meta.json", encoding="utf-8") as fh:
         meta = json.load(fh)
-    _, test, laliga = load_split(meta)
+    train, test, laliga = load_split(meta)
     groups = np.array([m["match_id"] for m in meta])
-    preds = load_predictions(meta, test, laliga)
+    preds = load_predictions(meta, y, train, test, laliga)
 
     if REFERENCE not in preds:
         raise SystemExit("results/preds_logreg.csv not found: run scripts.train_logreg first")
@@ -69,13 +78,19 @@ def main():
     for ax, (split_name, mask) in zip(axes, [("test", test), ("laliga", laliga)]):
         idx = np.where(mask)[0]
         p_ref = preds[REFERENCE].loc[idx].to_numpy()
+        floor_ll = scores(y[idx], preds[FLOOR].loc[idx].to_numpy())["log_loss"]
         for name, p in preds.items():
             p = p.loc[idx].to_numpy()
             row = {"split": split_name, "model": name, **scores(y[idx], p)}
+            row[f"vs_{FLOOR}"] = 1 - row["log_loss"] / floor_ll
             if name != REFERENCE:
                 b = paired_bootstrap(y[idx], p_ref, p, groups[idx])
                 row.update({f"vs_{REFERENCE}_{k}": v for k, v in b.items()})
             rows.append(row)
+            # The floor is a single point (every shot gets the same value),
+            # so it has no curve to draw.
+            if name == FLOOR:
+                continue
             style = {"linestyle": "--", "color": "0.45"} if name == BENCHMARK else {}
             plot_reliability(ax, y[idx], p, name, **style)
 
@@ -100,14 +115,22 @@ def main():
     table = pd.DataFrame(rows)
     table.to_csv("results/comparison.csv", index=False)
 
-    pd.set_option("display.width", 140)
+    # Short headers for the printout; comparison.csv keeps the full names.
+    show = {
+        "log_loss": "log_loss", "brier": "brier", "ece": "ece", "auc": "auc",
+        f"vs_{FLOOR}": "vs_const",
+        f"vs_{REFERENCE}_rel_reduction": f"vs_{REFERENCE}",
+        f"vs_{REFERENCE}_ci_low": "ci_low",
+        f"vs_{REFERENCE}_ci_high": "ci_high",
+        f"vs_{REFERENCE}_p_new_worse": "p_worse",
+    }
+    pd.set_option("display.width", 160)
     for split_name in ["test", "laliga"]:
-        t = table[table.split == split_name].set_index("model")
-        print(f"\n== {split_name} ==")
-        cols = ["log_loss", "brier", "ece", "auc"]
-        if f"vs_{REFERENCE}_rel_reduction" in t:
-            cols += [f"vs_{REFERENCE}_rel_reduction", f"vs_{REFERENCE}_ci_low", f"vs_{REFERENCE}_ci_high"]
-        print(t[cols].round(4).to_string())
+        t = (table[table.split == split_name].set_index("model")
+             .sort_values("log_loss", ascending=False)[list(show)]
+             .rename(columns=show))
+        print(f"\n== {split_name} ==  (worst to best; vs_* are log-loss reductions)")
+        print(t.round(4).to_string(na_rep="-"))
     print("\nwrote results/comparison.csv and figures/reliability.png")
 
 
