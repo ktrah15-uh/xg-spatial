@@ -51,6 +51,9 @@ VARIANTS = [
     ("blobs s=0.5",        "data/shots_s05.npz"),
     ("blobs s=0.8",        "data/shots_s08.npz"),
     ("blobs s=1.2",        "data/shots_s12.npz"),
+    ("blobs s=1.6",        "data/shots_s16.npz"),
+    ("blobs s=2.0",        "data/shots_s20.npz"),
+    ("blobs s=2.5",        "data/shots_s25.npz"),
     ("blobs s=0.8, x>=70", "data/shots_s08_x70.npz"),
 ]
  
