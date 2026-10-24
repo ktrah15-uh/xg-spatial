@@ -12,31 +12,64 @@ CH_SHOOTER, CH_TEAMMATE, CH_OPPONENT, CH_KEEPER = 0, 1, 2, 3
 N_CHANNELS = 4
 
 
-def to_cell(x, y, width, height):
-    """Map pitch coordinates to (row, col) grid indices.
+def to_cell_float(x, y, width, height, x_min=X_MIN):
+    """Continuous (row, col) position on the grid -- not snapped to a cell.
 
-    Rows run along the y axis (across the pitch), columns along x (toward
-    the goal at x=120). Points outside the cropped region are clamped to the nearest edge cell
-    so that a shot from distance belongs in the first column.
+    Keeping the fractional position matters for blobs: snapping to a cell
+    centre is exactly the distance-blurring that costs the CNN accuracy.
     """
-    col = int((x - X_MIN) / (X_MAX - X_MIN) * width)
-    row = int((y - Y_MIN) / (Y_MAX - Y_MIN) * height)
-    # x == X_MAX or y == Y_MAX would index one past the end
-    col = min(max(col, 0), width - 1)
-    row = min(max(row, 0), height - 1)
+    col = (x - x_min) / (X_MAX - x_min) * width
+    row = (y - Y_MIN) / (Y_MAX - Y_MIN) * height
     return row, col
 
+def _add_blob(grid, row_f, col_f, channel, sigma):
+    """Add one player as a Gaussian centred at their exact position.
 
-def rasterize(shot, frame, width=32, height=40):
-    """Return a (height, width, 4) array of player counts per cell.
+    The kernel is normalised to sum to 1, so a blob contributes the same
+    total mass as a single-cell placement and channel sums stay comparable.
+    """
+    h, w = grid.shape[:2]
+    radius = max(1, int(np.ceil(3 * sigma)))
+
+    r0, r1 = max(0, int(row_f) - radius), min(h, int(row_f) + radius + 1)
+    c0, c1 = max(0, int(col_f) - radius), min(w, int(col_f) + radius + 1)
+    if r0 >= r1 or c0 >= c1:
+        return
+
+    rows = np.arange(r0, r1)[:, None] + 0.5
+    cols = np.arange(c0, c1)[None, :] + 0.5
+    d2 = (rows - row_f) ** 2 + (cols - col_f) ** 2
+    kernel = np.exp(-d2 / (2 * sigma ** 2))
+
+    total = kernel.sum()
+    if total > 0:
+        grid[r0:r1, c0:c1, channel] += kernel / total
+
+
+def rasterize(shot, frame, width=32, height=40, x_min=X_MIN,
+              sigma=0.0, clip=None):
+    """Return a (height, width, 4) array.
 
     Channels: 0 shooter, 1 teammates, 2 opponents, 3 goalkeeper.
-    Players outside the cropped region are clamped to the nearest edge cell.
+
+    sigma : 0 places each player in one cell (counts). Above 0 spreads them
+            as a Gaussian of that many cells' standard deviation, centred on
+            their exact sub-cell position.
+    clip  : cap every cell at this value. Applied last, so it bounds the
+            input range whichever placement mode is used.
     """
     grid = np.zeros((height, width, N_CHANNELS), dtype=np.float32)
 
+    def place(x, y, channel):
+        row_f, col_f = to_cell_float(x, y, width, height, x_min)
+        if sigma > 0:
+            _add_blob(grid, row_f, col_f, channel, sigma)
+        else:
+            row = min(max(int(row_f), 0), height - 1)
+            col = min(max(int(col_f), 0), width - 1)
+            grid[row, col, channel] += 1
+
     for p in frame:
-        # The shooter is placed from the event location below.
         if p.get("actor", False):
             continue
         if p.get("keeper", False):
@@ -45,14 +78,11 @@ def rasterize(shot, frame, width=32, height=40):
             channel = CH_TEAMMATE
         else:
             channel = CH_OPPONENT
+        place(*p["location"][:2], channel)
 
-        x, y = p["location"][:2]
-        row, col = to_cell(x, y, width, height)
-        grid[row, col, channel] += 1
+    place(*shot["location"][:2], CH_SHOOTER)
 
-    # The event location is authoritative for the shooter.
-    x, y = shot["location"][:2]
-    row, col = to_cell(x, y, width, height)
-    grid[row, col, CH_SHOOTER] += 1
+    if clip is not None:
+        np.clip(grid, 0, clip, out=grid)
 
     return grid

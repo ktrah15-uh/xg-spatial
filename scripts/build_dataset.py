@@ -8,7 +8,7 @@ from src.raster import rasterize
 from src.data import list_360_match_ids, competition_lookup
 from pathlib import Path
 
-def process_match(match_id, comps):
+def process_match(match_id, comps, raster_opts=None):
     """Return (arrays, labels, meta) for one match.
 
     arrays : list of (40, 32, 4) float32 grids
@@ -17,6 +17,7 @@ def process_match(match_id, comps):
     """
     arrays, labels, meta = [], [], []
     n_skipped = 0
+    raster_opts = raster_opts or {}
 
     comp, season = comps.get(match_id, ("Unknown", "Unknown"))
 
@@ -24,7 +25,7 @@ def process_match(match_id, comps):
         if shot["shot"]["type"]["name"] == "Penalty" or shot["period"] == 5:
             n_skipped += 1
             continue
-        arrays.append(rasterize(shot, frame))
+        arrays.append(rasterize(shot, frame, **raster_opts))
         labels.append(int(shot["shot"]["outcome"]["name"] == "Goal"))
         meta.append(
             {
@@ -48,7 +49,7 @@ def process_match(match_id, comps):
         )
     return arrays, labels, meta
 
-def build(match_ids=None, limit=None):
+def build(match_ids=None, limit=None, raster_opts=None):
     """Process every 360 match. Returns (X, y, meta).
     
     X : (n_shots, 40, 32, 4) float32
@@ -65,7 +66,7 @@ def build(match_ids=None, limit=None):
     comps = competition_lookup()
 
     for i, mid in enumerate(match_ids, 1):
-        arrays, labels, meta = process_match(mid, comps)
+        arrays, labels, meta = process_match(mid, comps, raster_opts)
         all_arrays.extend(arrays)
         all_labels.extend(labels)
         all_meta.extend(meta)
@@ -76,17 +77,26 @@ def build(match_ids=None, limit=None):
     y = np.array(all_labels, dtype=np.int8)
     return X, y, all_meta
 
-def save(X, y, meta, out_dir="data"):
-    """Write the dataset to disk as shot.npz plus meta.json."""
-    out = Path(out_dir)
-    out.mkdir(exist_ok=True)
+def save(X, y, meta, out_path="data/shots.npz", raster_opts=None):
+    """Write the dataset. Settings are stored alongside so a file is
+    self-describing -- np.load(...)['sigma'] says how it was built."""
+    out = Path(out_path)
+    out.parent.mkdir(exist_ok=True)
 
-    np.savez_compressed(out / "shots.npz", X=X, y=y)
-    with open(out / "meta.json", "w", encoding="utf-8") as fh:
+    opts = raster_opts or {}
+    np.savez_compressed(
+        out, X=X, y=y,
+        sigma=opts.get("sigma", 0.0),
+        clip=opts.get("clip") if opts.get("clip") is not None else -1,
+        x_min=opts.get("x_min", 55.0),
+    )
+
+    meta_path = out.with_name(out.stem + "_meta.json")
+    with open(meta_path, "w", encoding="utf-8") as fh:
         json.dump(meta, fh)
 
-    size_mb = (out / "shots.npz").stat().st_size / 1e6
-    print(f"wrote {out/'shots.npz'} ({size_mb:.1f} MB) and {out/'meta.json'}")
+    size_mb = out.stat().st_size / 1e6
+    print(f"wrote {out} ({size_mb:.2f} MB) and {meta_path}")
 
 if __name__ == "__main__":
     import argparse
@@ -94,8 +104,26 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None,
                     help="only process the first N matches")
+    ap.add_argument("--sigma", type=float, default=0.0,
+                    help="Gaussian blob width in cells; 0 = single-cell counts")
+    ap.add_argument("--clip", type=float, default=None,
+                    help="cap every cell at this value")
+    ap.add_argument("--x-min", type=float, default=55.0,
+                    help="crop the pitch to x >= this")
+    ap.add_argument("--width", type=int, default=32,
+                    help="grid columns; keep width/height = (120-x_min)/80 for square cells")
+    ap.add_argument("--height", type=int, default=40)
+    ap.add_argument("--out", default="data/shots.npz")
     args = ap.parse_args()
 
-    X, y, meta = build(limit=args.limit)
-    save(X, y, meta)
+    raster_opts = {"sigma": args.sigma, "clip": args.clip, "x_min": args.x_min,
+                   "width": args.width, "height": args.height}
+
+    cells_x = (120 - args.x_min) / args.width
+    cells_y = 80 / args.height
+    print(f"cells are {cells_x:.2f} x {cells_y:.2f} units"
+          + ("" if abs(cells_x - cells_y) < 0.1 else "  <-- NOT square"))
+
+    X, y, meta = build(limit=args.limit, raster_opts=raster_opts)
+    save(X, y, meta, args.out, raster_opts)
     print(f"\n{len(y)} shots, {y.sum()} goals ({100*y.mean():.1f}%)")

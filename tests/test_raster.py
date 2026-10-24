@@ -17,3 +17,10 @@ def test_clamping():
     g = rasterize(shot, frame)
     assert g[:, :, 0].sum() == 1
     assert g[:, 0, 0].sum() == 1 
+
+def test_blob_conserves_mass():
+    """A blob contributes the same total as a single-cell placement."""
+    shot, frame = load_shots(3857292)[22]
+    counts = rasterize(shot, frame, sigma=0.0)
+    blobs = rasterize(shot, frame, sigma=0.8)
+    assert abs(counts.sum() - blobs.sum()) < 0.01
