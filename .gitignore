@@ -235,4 +235,5 @@ figures/*.png
 
 # --- generated tables ---
 results/preds_*.csv
-results/*_cv.csvresults/repr_cv/
+results/*_cv.csv
+results/repr_cv/
