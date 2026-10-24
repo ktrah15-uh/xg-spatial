@@ -24,3 +24,10 @@ def test_blob_conserves_mass():
     counts = rasterize(shot, frame, sigma=0.0)
     blobs = rasterize(shot, frame, sigma=0.8)
     assert abs(counts.sum() - blobs.sum()) < 0.01
+
+def test_blob_clamps_out_of_crop():
+    """A shot behind the crop should still place its shooter."""
+    shot = {"location": [20.0, 40.0]}
+    g = rasterize(shot, [], sigma=0.8)
+    assert abs(g[:, :, 0].sum() - 1.0) < 1e-4
+    assert g[:, 0, 0].sum() > 0      # landed in the first column

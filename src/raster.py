@@ -62,12 +62,16 @@ def rasterize(shot, frame, width=32, height=40, x_min=X_MIN,
 
     def place(x, y, channel):
         row_f, col_f = to_cell_float(x, y, width, height, x_min)
+        # Clamp into the grid so a player outside the crop lands on the edge
+        # rather than vanishing. The count path clamped already; a blob whose
+        # window falls entirely off the grid would otherwise add nothing.
+        row_f = min(max(row_f, 0.0), height - 1e-6)
+        col_f = min(max(col_f, 0.0), width - 1e-6)
+
         if sigma > 0:
             _add_blob(grid, row_f, col_f, channel, sigma)
         else:
-            row = min(max(int(row_f), 0), height - 1)
-            col = min(max(int(col_f), 0), width - 1)
-            grid[row, col, channel] += 1
+            grid[int(row_f), int(col_f), channel] += 1
 
     for p in frame:
         if p.get("actor", False):
