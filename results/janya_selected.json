@@ -1,0 +1,10 @@
+{
+  "cnn": {
+    "config_id": 1,
+    "epochs": 15
+  },
+  "hybrid": {
+    "config_id": 1,
+    "epochs": 12
+  }
+}

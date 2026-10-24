@@ -1,0 +1,9 @@
+{
+  "model": "hybrid",
+  "config_id": 0,
+  "fold": 4,
+  "mirror": false,
+  "dropout": 0.3,
+  "best_epoch": 10,
+  "val_log_loss": 0.2919564734599855
+}
