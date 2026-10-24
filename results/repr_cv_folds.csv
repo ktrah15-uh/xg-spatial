@@ -1,0 +1,46 @@
+variant,dataset,fold,shape,best_epoch,val_log_loss
+counts (control),data/shots.npz,0,"[40, 32, 4]",12,0.2498713468179583
+counts (control),data/shots.npz,1,"[40, 32, 4]",11,0.27117035595449185
+counts (control),data/shots.npz,2,"[40, 32, 4]",11,0.27842775714787293
+counts (control),data/shots.npz,3,"[40, 32, 4]",8,0.26585118693285315
+counts (control),data/shots.npz,4,"[40, 32, 4]",14,0.28993747529726205
+"counts, clip 3",data/shots_clip3.npz,0,"[40, 32, 4]",12,0.2495412288543113
+"counts, clip 3",data/shots_clip3.npz,1,"[40, 32, 4]",11,0.27153852720902205
+"counts, clip 3",data/shots_clip3.npz,2,"[40, 32, 4]",11,0.27811575550346895
+"counts, clip 3",data/shots_clip3.npz,3,"[40, 32, 4]",8,0.26573063080299547
+"counts, clip 3",data/shots_clip3.npz,4,"[40, 32, 4]",14,0.28979779136240036
+blobs s=0.5,data/shots_s05.npz,0,"[40, 32, 4]",12,0.2505791153858792
+blobs s=0.5,data/shots_s05.npz,1,"[40, 32, 4]",11,0.2703354276040151
+blobs s=0.5,data/shots_s05.npz,2,"[40, 32, 4]",18,0.2761756387352634
+blobs s=0.5,data/shots_s05.npz,3,"[40, 32, 4]",18,0.26159510447278883
+blobs s=0.5,data/shots_s05.npz,4,"[40, 32, 4]",14,0.2869127525819491
+blobs s=0.8,data/shots_s08.npz,0,"[40, 32, 4]",17,0.24950071398167314
+blobs s=0.8,data/shots_s08.npz,1,"[40, 32, 4]",13,0.26895900592143457
+blobs s=0.8,data/shots_s08.npz,2,"[40, 32, 4]",18,0.27582073023499903
+blobs s=0.8,data/shots_s08.npz,3,"[40, 32, 4]",18,0.26181553969007065
+blobs s=0.8,data/shots_s08.npz,4,"[40, 32, 4]",18,0.28573604917271683
+blobs s=1.2,data/shots_s12.npz,0,"[40, 32, 4]",17,0.24832861874957468
+blobs s=1.2,data/shots_s12.npz,1,"[40, 32, 4]",21,0.26815988460951085
+blobs s=1.2,data/shots_s12.npz,2,"[40, 32, 4]",27,0.27536662269966067
+blobs s=1.2,data/shots_s12.npz,3,"[40, 32, 4]",19,0.26244151889073686
+blobs s=1.2,data/shots_s12.npz,4,"[40, 32, 4]",26,0.28539530492449006
+blobs s=1.6,data/shots_s16.npz,0,"[40, 32, 4]",17,0.24684510272247073
+blobs s=1.6,data/shots_s16.npz,1,"[40, 32, 4]",21,0.2671576875475101
+blobs s=1.6,data/shots_s16.npz,2,"[40, 32, 4]",21,0.2739576350234244
+blobs s=1.6,data/shots_s16.npz,3,"[40, 32, 4]",19,0.2633199399352519
+blobs s=1.6,data/shots_s16.npz,4,"[40, 32, 4]",36,0.2853896546968946
+blobs s=2.0,data/shots_s20.npz,0,"[40, 32, 4]",17,0.24751228054438704
+blobs s=2.0,data/shots_s20.npz,1,"[40, 32, 4]",21,0.2673600054929393
+blobs s=2.0,data/shots_s20.npz,2,"[40, 32, 4]",21,0.2730371720790352
+blobs s=2.0,data/shots_s20.npz,3,"[40, 32, 4]",30,0.26393750360209256
+blobs s=2.0,data/shots_s20.npz,4,"[40, 32, 4]",39,0.285533438772929
+blobs s=2.5,data/shots_s25.npz,0,"[40, 32, 4]",17,0.24742353265249953
+blobs s=2.5,data/shots_s25.npz,1,"[40, 32, 4]",31,0.26720809064058476
+blobs s=2.5,data/shots_s25.npz,2,"[40, 32, 4]",21,0.2730931788050209
+blobs s=2.5,data/shots_s25.npz,3,"[40, 32, 4]",25,0.2648780179650522
+blobs s=2.5,data/shots_s25.npz,4,"[40, 32, 4]",39,0.2859806970386317
+"blobs s=0.8, x>=70",data/shots_s08_x70.npz,0,"[40, 25, 4]",17,0.24970452199662568
+"blobs s=0.8, x>=70",data/shots_s08_x70.npz,1,"[40, 25, 4]",13,0.26870780072150635
+"blobs s=0.8, x>=70",data/shots_s08_x70.npz,2,"[40, 25, 4]",18,0.2762364274492385
+"blobs s=0.8, x>=70",data/shots_s08_x70.npz,3,"[40, 25, 4]",19,0.260612374759387
+"blobs s=0.8, x>=70",data/shots_s08_x70.npz,4,"[40, 25, 4]",18,0.28645929174119183
