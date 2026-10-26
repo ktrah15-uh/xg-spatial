@@ -1,0 +1,68 @@
+{
+  "data": {
+    "data/shots_s16.npz": "372ba6a158a5a5e1ea27214dbf0c52e906cccaae4722fa74c7bb32423c5e4149",
+    "data/meta.json": "4d2abc8f5ce9f12a105a8a135b42c6daaf9180367309d405f1bf7d0cffb119a9",
+    "results/split.json": "f386e2e24be2b1c49b84f041c01e9d9b883c57e185d9d13e749fc1725876f426"
+  },
+  "feature_set": "event+context",
+  "configs": [
+    {
+      "name": "control",
+      "filters": [
+        16,
+        32
+      ],
+      "dropout": 0.3,
+      "dense_units": 0
+    },
+    {
+      "name": "dropout_0.2",
+      "filters": [
+        16,
+        32
+      ],
+      "dropout": 0.2,
+      "dense_units": 0
+    },
+    {
+      "name": "dropout_0.4",
+      "filters": [
+        16,
+        32
+      ],
+      "dropout": 0.4,
+      "dense_units": 0
+    },
+    {
+      "name": "extra_conv",
+      "filters": [
+        16,
+        32,
+        64
+      ],
+      "dropout": 0.3,
+      "dense_units": 0
+    },
+    {
+      "name": "dense_32",
+      "filters": [
+        16,
+        32
+      ],
+      "dropout": 0.3,
+      "dense_units": 32
+    }
+  ],
+  "folds": 5,
+  "seeds": [
+    4337,
+    4338,
+    4339,
+    4340,
+    4341
+  ],
+  "epochs": 100,
+  "patience": 10,
+  "batch": 64,
+  "model_code": "janya_hybrid_s16_seed_average_v1"
+}
