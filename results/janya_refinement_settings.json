@@ -1,0 +1,56 @@
+{
+  "configs": [
+    {
+      "name": "control_linear",
+      "geometry": "linear",
+      "learning_rate": 0.001,
+      "tab_units": 0,
+      "joint_units": 0,
+      "l2": 0.0
+    },
+    {
+      "name": "spline",
+      "geometry": "spline",
+      "learning_rate": 0.001,
+      "tab_units": 0,
+      "joint_units": 0,
+      "l2": 0.0
+    },
+    {
+      "name": "spline_lr3e4",
+      "geometry": "spline",
+      "learning_rate": 0.0003,
+      "tab_units": 0,
+      "joint_units": 0,
+      "l2": 0.0
+    },
+    {
+      "name": "spline_joint",
+      "geometry": "spline",
+      "learning_rate": 0.001,
+      "tab_units": 16,
+      "joint_units": 32,
+      "l2": 0.0001
+    },
+    {
+      "name": "spline_joint_lr3e4",
+      "geometry": "spline",
+      "learning_rate": 0.0003,
+      "tab_units": 16,
+      "joint_units": 32,
+      "l2": 0.0001
+    }
+  ],
+  "folds": 5,
+  "seeds": [
+    4337,
+    4338,
+    4339,
+    4340,
+    4341
+  ],
+  "max_epochs": 100,
+  "patience": 10,
+  "batch_size": 64,
+  "model_code": "janya_hybrid_refinement_v2"
+}
