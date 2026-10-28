@@ -1,0 +1,6 @@
+model,oof_log_loss
+sigma 2.0 (5 seeds),0.2674217367817504
+all sigmas (4 x 5 models),0.2674345404436685
+sigma 2.5 (5 seeds),0.2674760689528708
+sigma 1.6 (5 seeds),0.2678070493222056
+sigma 1.2 (5 seeds),0.26823210040820744
