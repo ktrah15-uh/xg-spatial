@@ -1,0 +1,7 @@
+{
+  "config_id": 0,
+  "config": "control_linear",
+  "epochs": 26,
+  "selection_metric": "five-seed averaged grouped out-of-fold log loss",
+  "oof_ensemble_log_loss": 0.26674989768993174
+}

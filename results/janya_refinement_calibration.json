@@ -1,0 +1,5 @@
+{
+  "temperature": 0.995921931113131,
+  "uncalibrated_oof_log_loss": 0.26674989768993174,
+  "calibrated_oof_log_loss": 0.2667469445748025
+}
