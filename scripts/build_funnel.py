@@ -37,11 +37,14 @@ ax.set_xlim(0, 13500)      # room for the right-hand notes
 ax.spines[["top", "right"]].set_visible(False)
 ax.set_xlabel("Shots")
 ax.set_title("Shot filtering", fontsize=11, loc="left", fontweight="bold")
-fig.text(0.01, -0.02,
+
+# Reserve space at the bottom so the footnote has somewhere to live.
+fig.subplots_adjust(bottom=0.34, left=0.22, right=0.86, top=0.88)
+
+fig.text(0.02, 0.04,
          f"{N_MATCHES_USED} of {N_MATCHES_360} matches with 360 data contributed shots: "
-         "1 file is corrupt in the public release, 8 have freeze frames that match no shot events.",
+         "1 file is corrupt in the\npublic release, 8 have freeze frames that match no shot events.",
          fontsize=7.5, color="#444444")
 
-plt.tight_layout()
+fig.savefig("figures/data_funnel.png", dpi=220, facecolor="white")
 plt.show()
-fig.savefig("figures/data_funnel.png", dpi=220, bbox_inches="tight", facecolor="white")

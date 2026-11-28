@@ -43,7 +43,7 @@ for ax, ch, title in [(axes[0], 1, "Teammates"),
     cax = make_axes_locatable(ax).append_axes("right", size="3%", pad=0.08)
     fig.colorbar(im, cax=cax)
 
-fig.suptitle("Mean player occupancy per cell, 10,483 shots")
+fig.suptitle(f"Mean player occupancy per cell, {len(X):,} shots", fontsize=10)
 fig.get_tight_layout()
 fig.savefig("figures/mean_occupancy.png", dpi=220, bbox_inches="tight",
             facecolor="white")
